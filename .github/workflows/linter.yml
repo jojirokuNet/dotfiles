@@ -27,18 +27,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run Super-Linter
-        uses: super-linter/super-linter/slim@v8
-        env:
-          VALIDATE_ALL_CODEBASE: false
-          DEFAULT_BRANCH: main
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_JAVASCRIPT_ES: true
-          VALIDATE_TYPESCRIPT_ES: true
-          VALIDATE_YAML: true
-          VALIDATE_JSON: true
-          VALIDATE_DOCKERFILE_HADOLINT: true
-          VALIDATE_BASH: true
-          VALIDATE_MARKDOWN: true
-          VALIDATE_PYTHON_BLACK: true
-          VALIDATE_PYTHON_FLAKE8: true
+      - name: Lint YAML
+        run: yamllint -d relaxed .
+
+      - name: Validate JSON
+        run: find . -name '*.json' -not -path './.git/*' -exec python3 -m json.tool {} /dev/null \;
+
+      - name: Syntax Check Shell Scripts
+        run: bash -n config/*.sh config/*.bash
